@@ -1,0 +1,17 @@
+{
+  "name": "church-presentations",
+  "private": true,
+  "description": "Shared presentation toolchain for every deck in this repo. Install with `make install`.",
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "dependencies": {
+    "@marp-team/marp-cli": "^4.0.0",
+    "@slidev/cli": "^52.0.0",
+    "@slidev/theme-default": "latest",
+    "pptxgenjs": "^3.12.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "playwright-chromium": "^1.65.0"
+  }
+}

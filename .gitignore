@@ -1,0 +1,22 @@
+# Toolchain (installed by `make install*`)
+.tools/
+node_modules/
+
+# Build output: commit the pdf/pptx, ignore everything else (html, spa, temp)
+dist/*
+!dist/*.pdf
+!dist/*.pptx
+~$*
+
+# Engine caches
+.quarto/
+*_files/
+.slidev/
+*.log
+
+# OS/editor
+.DS_Store
+Thumbs.db
+
+# Quarto drops this next to its source
+**/slides/.gitignore

@@ -1,0 +1,18 @@
+---
+title: "__TITLE__"
+subtitle: "__DATE__"
+format:
+  revealjs:
+    embed-resources: true
+    slide-number: true
+  pptx: default
+---
+
+## A slide
+
+- First point
+- Second point
+
+::: {.notes}
+Speaker notes for this slide go here.
+:::
