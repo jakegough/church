@@ -55,7 +55,7 @@ Skills live in `.agents/skills/` (Codex finds them there; Claude Code does not a
 - Marp: `.agents/skills/marp-slides/SKILL.md`. Example decks under `examples/`.
 - Quarto: `.agents/skills/quarto-authoring/SKILL.md`. Reference files under `references/`.
 
-- Standard works text: `.agents/skills/standard-works/SKILL.md`. Look up exact verses from the sibling `../scriptures-json` repo with its `lookup.py`; use it whenever you quote scripture.
+- Churchdocs library: `.agents/skills/churchdocs/SKILL.md`. Scripture text, translations, footnotes, study helps, commentary, stories and search from the sibling `../churchdocs` repo; read its `docs/agent-guide.md` first. Use it whenever you quote scripture.
 
 Provenance and update instructions: `.agents/skills/README.md`.
 

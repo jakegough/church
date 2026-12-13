@@ -7,6 +7,7 @@
 // slide with N bullets becomes N pptx slides (heading + first k bullets), mirroring `v-clicks`.
 // A slide with a heading but no bullets becomes a single pptx slide. Everything else (code, images,
 // Vue components, other layouts) is ignored; extend this script if a deck needs more.
+// Layouts: `title` (centered heading + rule + `subtitle:`) and `question` (small centered `ref:`, large centered heading).
 //
 // Theme: optional `pptx:` block in the deck's headmatter (first frontmatter), e.g.
 //   pptx: { font: Georgia, bg: 121214, accent: C9A96A, heading: F5F1E8, body: CFCAC0 }
@@ -42,7 +43,7 @@ for (let i = 2; i < parts.length; i += 2) {
   const body = parts[i]
   const heading = (body.match(/^#{1,2}\s+(.+)$/m) || [])[1]
   const bullets = [...body.matchAll(/^-\s+(.+)$/gm)].map(m => m[1])
-  if (heading) slides.push({ ref: key(fm, 'ref'), heading, bullets, every: /<v-clicks/.test(body) ? +(body.match(/<v-clicks[^>]*every="(\d+)"/) || [])[1] || 1 : Infinity, title: key(fm, 'layout') === 'title', subtitle: key(fm, 'subtitle') })
+  if (heading) slides.push({ ref: key(fm, 'ref'), heading, bullets, every: /<v-clicks/.test(body) ? +(body.match(/<v-clicks[^>]*every="(\d+)"/) || [])[1] || 1 : Infinity, title: key(fm, 'layout') === 'title', question: key(fm, 'layout') === 'question', subtitle: key(fm, 'subtitle') })
   fm = parts[i + 1] || ''
 }
 if (!slides.length) {
@@ -70,6 +71,13 @@ for (const s of slides) {
     if (s.subtitle) sl.addText(s.subtitle, { x: 0.9, y: 4.25, w: 11.5, h: 0.8, align: 'center', valign: 'top', fontFace: theme.font, fontSize: 28, italic: true, color: theme.accent, margin: 0 })
     continue
   }
+  if (s.question) { // `layout: question` slide: small centered ref, large centered heading
+    const sl = pptx.addSlide()
+    sl.background = { color: theme.bg }
+    if (s.ref) sl.addText(s.ref.toUpperCase(), { x: 0.9, y: 1.3, w: 11.5, h: 0.4, align: 'center', fontFace: theme.font, fontSize: 13, color: theme.accent, charSpacing: 3, margin: 0 })
+    sl.addText(runs(s.heading, { fontFace: theme.font, fontSize: 44, color: theme.heading }), { x: 1.2, y: 1.9, w: 10.9, h: 3.8, align: 'center', valign: 'middle', margin: 0 })
+    continue
+  }
   // Reveal steps: `<v-clicks every="N">` shows N bullets per click (default 1).
   const steps = []
   for (let k = Math.min(s.every, s.bullets.length); k < s.bullets.length; k += s.every) steps.push(k) // no <v-clicks>: every = Infinity, all bullets at once
@@ -80,11 +88,15 @@ for (const s of slides) {
     if (s.ref) {
       sl.addText(s.ref.toUpperCase(), { x: 0.9, y: 0.55, w: 11.5, h: 0.4, fontFace: theme.font, fontSize: 13, color: theme.accent, charSpacing: 3, margin: 0 })
     }
-    // Size the heading box to its text (~46 chars per line at 36pt) so bullets sit just below it.
-    const headLines = Math.max(1, Math.ceil(s.heading.replace(/[*_]/g, '').length / 46))
+    // Size the heading box to its text so bullets sit just below it. 36pt Georgia fits ~44 chars on the 11.5in box
+    // with a safe margin (PowerPoint measures a little wider than other renderers, so a heading that nearly fills
+    // the line wraps its last word). Longer headings drop to 32pt rather than wrap.
+    const headText = s.heading.replace(/[*_]/g, '')
+    const headSize = headText.length > 44 ? 32 : 36
+    const headLines = Math.max(1, Math.ceil(headText.length / (46 * 36 / headSize)))
     const headH = headLines * 0.65
     const bodyY = 1.1 + headH + 0.45
-    sl.addText(runs(s.heading, { fontFace: theme.font, fontSize: 36, color: theme.heading }),
+    sl.addText(runs(s.heading, { fontFace: theme.font, fontSize: headSize, color: theme.heading }),
       { x: 0.9, y: 1.1, w: 11.5, h: headH, valign: 'top', margin: 0 })
     if (k > 0) {
       // Bar height tracks the bullets showing so far (~62 chars/line at 26pt; 0.43in/line, 0.28in between bullets).

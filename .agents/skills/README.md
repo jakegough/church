@@ -90,8 +90,8 @@ Ask Codex:
 Use the skill-installer with `--path . --name marp-slides` and a separate
 `--dest` directory to stage updates before replacing the installed files.
 
-## Standard works
+## Churchdocs
 
 - Written locally for this repo (not an upstream download).
-- Local directory: `standard-works/` (`SKILL.md` plus the `lookup.py` helper)
-- Data source: sibling repo `../scriptures-json` (<https://github.com/bcbooks/scriptures-json>, public domain), cloned next to this repo.
+- Local directory: `churchdocs/` (`SKILL.md` only)
+- Data source: sibling repo `../churchdocs`. The skill points at its `docs/agent-guide.md` rather than copying it, so it stays current as that repo changes.
